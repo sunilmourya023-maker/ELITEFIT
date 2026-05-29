@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Performance - Athlete Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-person-running logo-icon"></i>
+                    <span class="logo-text">ELITE<span class="highlight">FIT</span></span>
+                </div>
+                <div class="profile-card">
+                    <div class="avatar">RM</div>
+                    <div class="profile-info">
+                        <h3 id="sidebar-name">Raj Maurya</h3>
+                        <span id="sidebar-subtitle">Endurance Athlete</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-item active" data-tab="dashboard">
+                    <i class="fa-solid fa-gauge-high"></i> Dashboard
+                </a>
+                <a href="#workouts" class="nav-item" data-tab="workouts">
+                    <i class="fa-solid fa-calendar-days"></i> Training Plan
+                </a>
+                <a href="#nutrition" class="nav-item" data-tab="nutrition">
+                    <i class="fa-solid fa-utensils"></i> Nutrition Guide
+                </a>
+                <a href="#progress" class="nav-item" data-tab="progress">
+                    <i class="fa-solid fa-chart-line"></i> Progress Log
+                </a>
+                <a href="#ai-coach" class="nav-item" data-tab="ai-coach">
+                    <i class="fa-solid fa-circle-nodes"></i> Coach AI
+                </a>
+                <a href="#settings" class="nav-item" data-tab="settings">
+                    <i class="fa-solid fa-sliders"></i> Settings
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p class="disclaimer"><i class="fa-solid fa-triangle-exclamation"></i> Consult a doctor before starting any program.</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div>
+                    <h1 id="greeting-title">Welcome back, Raj</h1>
+                    <p class="text-muted" id="current-date-string">Loading today's status...</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="window.location.hash = '#progress'; document.querySelector('[data-tab=progress]').click()"><i class="fa-solid fa-plus"></i> Add Progress Log</button>
+                </div>
+            </header>
+
+            <!-- Dashboard Tab -->
+            <section id="dashboard" class="tab-content active">
+                <div class="dashboard-grid">
+                    <!-- Stat Cards -->
+                    <div class="stat-card glass animate-fade-in">
+                        <div class="stat-icon weight-color"><i class="fa-solid fa-weight-scale"></i></div>
+                        <div class="stat-data">
+                            <span class="stat-label">Current Weight</span>
+                            <h2 class="stat-value" id="dash-weight">78.0 <span class="unit">kg</span></h2>
+                            <span class="stat-desc" id="dash-weight-change">Target: 72.0 kg</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card glass animate-fade-in" style="animation-delay: 0.1s;">
+                        <div class="stat-icon bmi-color"><i class="fa-solid fa-heart-pulse"></i></div>
+                        <div class="stat-data">
+                            <span class="stat-label">Current BMI</span>
+                            <h2 class="stat-value" id="dash-bmi">25.5</h2>
+                            <span class="stat-desc badge overweight" id="dash-bmi-badge">Overweight</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card glass animate-fade-in" style="animation-delay: 0.2s;">
+                        <div class="stat-icon calorie-color"><i class="fa-solid fa-fire"></i></div>
+                        <div class="stat-data">
+                            <span class="stat-label">Daily Budget</span>
+                            <h2 class="stat-value" id="dash-calories">2,100 <span class="unit">kcal</span></h2>
+                            <span class="stat-desc" id="dash-tdee-deficit">TDEE: 2600 (Deficit: -500)</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card glass animate-fade-in" style="animation-delay: 0.3s;">
+                        <div class="stat-icon water-color"><i class="fa-solid fa-droplet"></i></div>
+                        <div class="stat-data">
+                            <span class="stat-label">Hydration</span>
+                            <h2 class="stat-value" id="dash-water">0.0 / 3.0 <span class="unit">L</span></h2>
+                            <span class="stat-desc" id="dash-water-desc">Keep running fueled!</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Block -->
+                    <div class="card glass span-2-cols animate-fade-in" style="animation-delay: 0.4s;">
+                        <div class="card-header">
+                            <h3>Weight Loss Journey</h3>
+                            <span class="badge" id="journey-percentage">0% Complete</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" id="journey-progress-bar" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-labels">
+                            <span>Start: <strong id="progress-start-weight">78.0 kg</strong></span>
+                            <span class="text-highlight">Current: <strong id="progress-current-weight">78.0 kg</strong></span>
+                            <span>Goal: <strong id="progress-goal-weight">72.0 kg</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Today's Action Card -->
+                    <div class="card glass animate-fade-in" style="animation-delay: 0.5s;">
+                        <div class="card-header">
+                            <h3>Today's Workout</h3>
+                            <span class="badge training-badge" id="today-workout-type">Running</span>
+                        </div>
+                        <div class="today-workout-body">
+                            <h4 id="today-workout-title">Easy Aerobic Run</h4>
+                            <p class="text-muted" id="today-workout-desc">30-40 minutes easy pace. Focus on conversational effort (Zone 2).</p>
+                            <button class="btn btn-outline btn-block mt-3" id="btn-complete-today-workout">
+                                <i class="fa-regular fa-circle-check"></i> Mark as Completed
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Water Quick Tracker -->
+                    <div class="card glass animate-fade-in" style="animation-delay: 0.6s;">
+                        <div class="card-header">
+                            <h3>Quick Hydration</h3>
+                            <button class="btn btn-icon-only text-muted" id="btn-reset-water"><i class="fa-solid fa-rotate-left"></i></button>
+                        </div>
+                        <div class="water-tracker-widget">
+                            <div class="water-grid" id="water-grid">
+                                <!-- Generated Dynamically -->
+                            </div>
+                            <div class="water-stats">
+                                <button class="btn btn-primary btn-sm" id="btn-add-glass"><i class="fa-solid fa-plus"></i> Add 250ml</button>
+                                <span class="text-muted" id="water-total-glasses">0 of 12 glasses</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Training Plan Tab -->
+            <section id="workouts" class="tab-content">
+                <div class="card glass mb-4">
+                    <div class="workouts-filter-header">
+                        <div>
+                            <h2>12-Week Weekly Workout Plan</h2>
+                            <p class="text-muted">Interactive running and strength routines. Mark off completed workouts to track your training consistency.</p>
+                        </div>
+                        <div class="week-selector-container">
+                            <label for="week-select">Select Week: </label>
+                            <select id="week-select" class="form-control select-inline">
+                                <option value="1">Week 1 (Base Phase)</option>
+                                <option value="2">Week 2 (Base Phase)</option>
+                                <option value="3">Week 3 (Base Phase)</option>
+                                <option value="4">Week 4 (Recovery & Test)</option>
+                                <option value="5">Week 5 (Build Phase)</option>
+                                <option value="6">Week 6 (Build Phase)</option>
+                                <option value="7">Week 7 (Build Phase)</option>
+                                <option value="8">Week 8 (Recovery & Test)</option>
+                                <option value="9">Week 9 (Peak Phase)</option>
+                                <option value="10">Week 10 (Peak Phase)</option>
+                                <option value="11">Week 11 (Taper Phase)</option>
+                                <option value="12">Week 12 (Race Week)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="week-progress-summary mt-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Weekly Consistency</span>
+                            <span id="week-completion-text">0 / 7 Completed (0%)</span>
+                        </div>
+                        <div class="progress-bar-container sm">
+                            <div class="progress-bar-fill" id="week-progress-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="workout-calendar-grid" id="workout-calendar-grid">
+                    <!-- Weekly Workouts Rendered Dynamically -->
+                </div>
+            </section>
+
+            <!-- Nutrition Tab -->
+            <section id="nutrition" class="tab-content">
+                <div class="nutrition-grid">
+                    <!-- Macro Breakdown Card -->
+                    <div class="card glass">
+                        <div class="card-header">
+                            <h3>Macronutrient Targets</h3>
+                            <span class="text-muted">Target Calorie: <strong id="nutrition-target-cal">2,100 kcal</strong></span>
+                        </div>
+                        <div class="macros-visual-container">
+                            <div class="macro-row">
+                                <div class="macro-info">
+                                    <span>Protein (High-Repair)</span>
+                                    <strong>130g <span class="text-muted">/ 520 kcal</span></strong>
+                                </div>
+                                <div class="progress-bar-container sm">
+                                    <div class="progress-bar-fill protein-bg" style="width: 100%"></div>
+                                </div>
+                            </div>
+                            <div class="macro-row">
+                                <div class="macro-info">
+                                    <span>Carbohydrates (Running Fuel)</span>
+                                    <strong>260g <span class="text-muted">/ 1040 kcal</span></strong>
+                                </div>
+                                <div class="progress-bar-container sm">
+                                    <div class="progress-bar-fill carbs-bg" style="width: 100%"></div>
+                                </div>
+                            </div>
+                            <div class="macro-row">
+                                <div class="macro-info">
+                                    <span>Fats (Joint & Hormonal Health)</span>
+                                    <strong>58g <span class="text-muted">/ 522 kcal</span></strong>
+                                </div>
+                                <div class="progress-bar-container sm">
+                                    <div class="progress-bar-fill fats-bg" style="width: 100%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-tips mt-4">
+                            <h4><i class="fa-solid fa-lightbulb text-highlight"></i> Runner's Nutrition Strategy:</h4>
+                            <ul>
+                                <li><strong>Pre-run:</strong> Prioritize fast-digesting simple carbs to maintain glycogen.</li>
+                                <li><strong>Post-run:</strong> Hydrate and consume 20-30g of protein within 30 minutes to jumpstart recovery.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Meal Swap Planner -->
+                    <div class="card glass span-2-cols">
+                        <div class="card-header">
+                            <h3>Indian Fuel Meal Planner</h3>
+                            <p class="text-muted">Interactive swaps to fit your 2,100 kcal target. Click "Swap Option" to cycle meals.</p>
+                        </div>
+                        <div class="meal-plan-list">
+                            <!-- Pre-workout -->
+                            <div class="meal-item" id="meal-preworkout">
+                                <div class="meal-header-info">
+                                    <span class="meal-time-badge">Pre-Workout (6:30 AM)</span>
+                                    <h4 class="meal-title" id="meal-title-pre">Banana with Almonds</h4>
+                                    <p class="meal-details text-muted" id="meal-desc-pre">1 medium banana + 5 soaked almonds. Quick energy.</p>
+                                </div>
+                                <div class="meal-action-group">
+                                    <span class="meal-calories" id="meal-cal-pre">~150 kcal</span>
+                                    <button class="btn btn-sm btn-outline btn-swap" data-meal-type="pre">Swap Option</button>
+                                </div>
+                            </div>
+
+                            <!-- Breakfast -->
+                            <div class="meal-item" id="meal-breakfast">
+                                <div class="meal-header-info">
+                                    <span class="meal-time-badge">Breakfast (8:30 AM)</span>
+                                    <h4 class="meal-title" id="meal-title-breakfast">Egg Bhurji & Multigrain Roti</h4>
+                                    <p class="meal-details text-muted" id="meal-desc-breakfast">3 egg whites + 1 whole egg scrambled with veggies, 2 small rotis. High protein.</p>
+                                </div>
+                                <div class="meal-action-group">
+                                    <span class="meal-calories" id="meal-cal-breakfast">~450 kcal</span>
+                                    <button class="btn btn-sm btn-outline btn-swap" data-meal-type="breakfast">Swap Option</button>
+                                </div>
+                            </div>
+
+                            <!-- Lunch -->
+                            <div class="meal-item" id="meal-lunch">
+                                <div class="meal-header-info">
+                                    <span class="meal-time-badge">Lunch (1:30 PM)</span>
+                                    <h4 class="meal-title" id="meal-title-lunch">Dal Tadka, Rice, and Mixed Sabzi</h4>
+                                    <p class="meal-details text-muted" id="meal-desc-lunch">1.5 cups rice, 1 cup cooked Yellow Dal, 1 cup stir-fried Bhindi, green salad.</p>
+                                </div>
+                                <div class="meal-action-group">
+                                    <span class="meal-calories" id="meal-cal-lunch">~600 kcal</span>
+                                    <button class="btn btn-sm btn-outline btn-swap" data-meal-type="lunch">Swap Option</button>
+                                </div>
+                            </div>
+
+                            <!-- Snack -->
+                            <div class="meal-item" id="meal-snack">
+                                <div class="meal-header-info">
+                                    <span class="meal-time-badge">Evening Snack (5:00 PM)</span>
+                                    <h4 class="meal-title" id="meal-title-snack">Boiled Chana Chaat</h4>
+                                    <p class="meal-details text-muted" id="meal-desc-snack">1 cup boiled chickpeas with chopped onions, tomatoes, lemon juice, green chillies.</p>
+                                </div>
+                                <div class="meal-action-group">
+                                    <span class="meal-calories" id="meal-cal-snack">~250 kcal</span>
+                                    <button class="btn btn-sm btn-outline btn-swap" data-meal-type="snack">Swap Option</button>
+                                </div>
+                            </div>
+
+                            <!-- Dinner -->
+                            <div class="meal-item" id="meal-dinner">
+                                <div class="meal-header-info">
+                                    <span class="meal-time-badge">Dinner (8:30 PM)</span>
+                                    <h4 class="meal-title" id="meal-title-dinner">Grilled Paneer & Steamed Veggies</h4>
+                                    <p class="meal-details text-muted" id="meal-desc-dinner">150g grilled low-fat paneer, large bowl of broccoli, carrots, and beans.</p>
+                                </div>
+                                <div class="meal-action-group">
+                                    <span class="meal-calories" id="meal-cal-dinner">~550 kcal</span>
+                                    <button class="btn btn-sm btn-outline btn-swap" data-meal-type="dinner">Swap Option</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Progress Log Tab -->
+            <section id="progress" class="tab-content">
+                <div class="progress-grid">
+                    <!-- Log Input Form -->
+                    <div class="card glass">
+                        <div class="card-header">
+                            <h3>Log Today's Progress</h3>
+                        </div>
+                        <form id="log-form" class="form-vertical">
+                            <div class="form-group">
+                                <label for="log-date">Date</label>
+                                <input type="date" id="log-date" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="log-weight">Weight (kg)</label>
+                                <input type="number" step="0.1" id="log-weight" class="form-control" placeholder="e.g. 77.5" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group col">
+                                    <label for="log-distance">Running Distance (km)</label>
+                                    <input type="number" step="0.01" id="log-distance" class="form-control" placeholder="e.g. 8.5">
+                                </div>
+                                <div class="form-group col">
+                                    <label for="log-duration">Running Time (min)</label>
+                                    <input type="number" step="1" id="log-duration" class="form-control" placeholder="e.g. 45">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="log-notes">Training Notes / Feel</label>
+                                <textarea id="log-notes" class="form-control" rows="2" placeholder="How did the run feel? Any joint pain?"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">Save Daily Log</button>
+                        </form>
+                    </div>
+
+                    <!-- Weight Chart Card -->
+                    <div class="card glass span-2-cols">
+                        <div class="card-header">
+                            <h3>Weight Loss Trend & Target Track</h3>
+                            <button class="btn btn-sm btn-outline" id="btn-reset-logs">Reset Data</button>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="weightChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Logs Table -->
+                    <div class="card glass span-3-cols mt-4">
+                        <div class="card-header">
+                            <h3>Historical Progress Database</h3>
+                        </div>
+                        <div class="table-container">
+                            <table class="table" id="logs-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Weight (kg)</th>
+                                        <th>Run Distance (km)</th>
+                                        <th>Avg Pace (min/km)</th>
+                                        <th>Feel / Notes</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logs-tbody">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Coach AI Tab -->
+            <section id="ai-coach" class="tab-content">
+                <div class="ai-coach-container glass">
+                    <div class="ai-coach-header">
+                        <div class="d-flex align-items-center">
+                            <div class="coach-avatar"><i class="fa-solid fa-circle-nodes"></i></div>
+                            <div class="coach-title-info">
+                                <h3>Coach AI</h3>
+                                <span class="status-online"><span class="dot"></span> Online - Athletic Consultant Persona</span>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="badge primary-accent">Gemini Active</span>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-messages-container" id="chat-messages">
+                        <!-- Loaded dynamically -->
+                    </div>
+
+                    <div class="chat-input-container">
+                        <input type="text" id="chat-input" placeholder="Ask about workouts, nutrition swaps, marathon injury prevention..." class="form-control">
+                        <button class="btn btn-primary btn-icon-only" id="btn-send-chat"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Tab -->
+            <section id="settings" class="tab-content">
+                <div class="card glass max-w-600 mx-auto">
+                    <div class="card-header">
+                        <h3>Athlete Profile Settings</h3>
+                    </div>
+                    <form id="settings-form" class="form-vertical">
+                        <div class="form-group">
+                            <label for="settings-name">Name</label>
+                            <input type="text" id="settings-name" class="form-control" value="Raj Maurya" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col">
+                                <label for="settings-age">Age (years)</label>
+                                <input type="number" id="settings-age" class="form-control" value="32" required>
+                            </div>
+                            <div class="form-group col">
+                                <label for="settings-height">Height (cm)</label>
+                                <input type="number" id="settings-height" class="form-control" value="175" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col">
+                                <label for="settings-start-weight">Starting Weight (kg)</label>
+                                <input type="number" step="0.1" id="settings-start-weight" class="form-control" value="78.0" required>
+                            </div>
+                            <div class="form-group col">
+                                <label for="settings-goal-weight">Goal Weight (kg)</label>
+                                <input type="number" step="0.1" id="settings-goal-weight" class="form-control" value="72.0" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="settings-apikey">Gemini API Key</label>
+                            <input type="password" id="settings-apikey" class="form-control" placeholder="Enter Gemini API key...">
+                            <span class="form-help text-muted">Provided API Key is loaded by default. You can change it here.</span>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
